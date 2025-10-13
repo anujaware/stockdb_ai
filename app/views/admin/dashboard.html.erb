@@ -1,19 +1,20 @@
-<% content_for :title, "Admin Dashboard" %>
+<% content_for :title, "Stock Market Dashboard" %>
 
 <div class="row mb-4">
   <div class="col-12">
-    <h1>Admin Dashboard</h1>
-    <p class="text-muted">Overview of your system metrics</p>
+    <h1>Stock Market Dashboard</h1>
+    <p class="text-muted">Real-time market analysis and portfolio insights</p>
   </div>
 </div>
 
+<!-- Market Overview Cards -->
 <div class="row mb-4">
   <div class="col-md-3">
     <div class="card text-center">
       <div class="card-body">
-        <h3 class="text-primary"><%= @stats[:total_users] %></h3>
-        <p class="card-text">Total Users</p>
-        <small class="text-muted"><%= @stats[:active_users] %> active</small>
+        <h3 class="text-primary"><%= @stats[:total_companies] %></h3>
+        <p class="card-text">Companies</p>
+        <small class="text-muted"><%= @stats[:total_stocks] %> stocks tracked</small>
       </div>
     </div>
   </div>
@@ -21,9 +22,9 @@
   <div class="col-md-3">
     <div class="card text-center">
       <div class="card-body">
-        <h3 class="text-success"><%= @stats[:total_orders] %></h3>
-        <p class="card-text">Total Orders</p>
-        <small class="text-muted"><%= @stats[:pending_orders] %> pending</small>
+        <h3 class="text-success"><%= @stats[:gaining_stocks] %></h3>
+        <p class="card-text">Gaining Today</p>
+        <small class="text-muted"><%= @stats[:losing_stocks] %> losing</small>
       </div>
     </div>
   </div>
@@ -31,8 +32,9 @@
   <div class="col-md-3">
     <div class="card text-center">
       <div class="card-body">
-        <h3 class="text-info">$<%= number_with_precision(@stats[:total_revenue], precision: 2) %></h3>
-        <p class="card-text">Total Revenue</p>
+        <h3 class="text-info">$<%= number_with_precision(@stats[:total_market_cap] / 1_000_000_000, precision: 1) %>T</h3>
+        <p class="card-text">Total Market Cap</p>
+        <small class="text-muted">All companies</small>
       </div>
     </div>
   </div>
@@ -40,38 +42,83 @@
   <div class="col-md-3">
     <div class="card text-center">
       <div class="card-body">
-        <h3 class="text-warning"><%= @stats[:low_stock_products] %></h3>
-        <p class="card-text">Low Stock Products</p>
+        <h3 class="text-warning"><%= @stats[:high_volume_stocks] %></h3>
+        <p class="card-text">High Volume</p>
+        <small class="text-muted">Active trading</small>
       </div>
     </div>
   </div>
 </div>
 
-<div class="row">
+<!-- Sector Breakdown -->
+<div class="row mb-4">
   <div class="col-md-6">
     <div class="card">
       <div class="card-header">
-        <h5>Recent Orders</h5>
+        <h5>Market Cap Distribution</h5>
       </div>
       <div class="card-body">
-        <% if @recent_orders.any? %>
+        <div class="row text-center">
+          <div class="col-4">
+            <h4 class="text-primary"><%= @market_cap_breakdown[:large_cap] %></h4>
+            <small>Large Cap</small>
+          </div>
+          <div class="col-4">
+            <h4 class="text-info"><%= @market_cap_breakdown[:mid_cap] %></h4>
+            <small>Mid Cap</small>
+          </div>
+          <div class="col-4">
+            <h4 class="text-warning"><%= @market_cap_breakdown[:small_cap] %></h4>
+            <small>Small Cap</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">
+        <h5>Sector Breakdown</h5>
+      </div>
+      <div class="card-body">
+        <% @sector_breakdown.each do |sector, count| %>
+          <div class="d-flex justify-content-between mb-2">
+            <span><%= sector %></span>
+            <span class="badge bg-primary"><%= count %></span>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Stock Performance Tables -->
+<div class="row">
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header">
+        <h5>Top Gainers</h5>
+      </div>
+      <div class="card-body">
+        <% if @top_gaining_stocks.any? %>
           <div class="table-responsive">
             <table class="table table-sm">
               <thead>
                 <tr>
-                  <th>Customer</th>
-                  <th>Total</th>
-                  <th>Status</th>
+                  <th>Symbol</th>
+                  <th>Price</th>
+                  <th>Change</th>
                 </tr>
               </thead>
               <tbody>
-                <% @recent_orders.each do |order| %>
+                <% @top_gaining_stocks.each do |stock| %>
                   <tr>
-                    <td><%= order.user.name %></td>
-                    <td>$<%= order.total %></td>
+                    <td><strong><%= stock.company.symbol %></strong></td>
+                    <td>$<%= stock.price %></td>
                     <td>
-                      <span class="badge bg-<%= order.status == 'completed' ? 'success' : 'warning' %>">
-                        <%= order.status.capitalize %>
+                      <span class="badge bg-success">
+                        +<%= stock.change_percent %>%
                       </span>
                     </td>
                   </tr>
@@ -80,36 +127,36 @@
             </table>
           </div>
         <% else %>
-          <p class="text-muted">No recent orders</p>
+          <p class="text-muted">No gaining stocks</p>
         <% end %>
       </div>
     </div>
   </div>
   
-  <div class="col-md-6">
+  <div class="col-md-4">
     <div class="card">
       <div class="card-header">
-        <h5>Recent Users</h5>
+        <h5>Top Losers</h5>
       </div>
       <div class="card-body">
-        <% if @recent_users.any? %>
+        <% if @top_losing_stocks.any? %>
           <div class="table-responsive">
             <table class="table table-sm">
               <thead>
                 <tr>
-                  <th>Name</th>
-                  <th>Email</th>
-                  <th>Status</th>
+                  <th>Symbol</th>
+                  <th>Price</th>
+                  <th>Change</th>
                 </tr>
               </thead>
               <tbody>
-                <% @recent_users.each do |user| %>
+                <% @top_losing_stocks.each do |stock| %>
                   <tr>
-                    <td><%= user.name %></td>
-                    <td><%= user.email %></td>
+                    <td><strong><%= stock.company.symbol %></strong></td>
+                    <td>$<%= stock.price %></td>
                     <td>
-                      <span class="badge bg-<%= user.status == 'active' ? 'success' : 'secondary' %>">
-                        <%= user.status.capitalize %>
+                      <span class="badge bg-danger">
+                        <%= stock.change_percent %>%
                       </span>
                     </td>
                   </tr>
@@ -118,7 +165,41 @@
             </table>
           </div>
         <% else %>
-          <p class="text-muted">No recent users</p>
+          <p class="text-muted">No losing stocks</p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header">
+        <h5>High Volume</h5>
+      </div>
+      <div class="card-body">
+        <% if @high_volume_stocks.any? %>
+          <div class="table-responsive">
+            <table class="table table-sm">
+              <thead>
+                <tr>
+                  <th>Symbol</th>
+                  <th>Volume</th>
+                  <th>Price</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% @high_volume_stocks.each do |stock| %>
+                  <tr>
+                    <td><strong><%= stock.company.symbol %></strong></td>
+                    <td><%= number_with_delimiter(stock.volume) %></td>
+                    <td>$<%= stock.price %></td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        <% else %>
+          <p class="text-muted">No high volume stocks</p>
         <% end %>
       </div>
     </div>
@@ -132,18 +213,20 @@
         <h5>Try Natural Language Queries</h5>
       </div>
       <div class="card-body">
-        <p>Ask questions about your data in plain English:</p>
+        <p>Ask questions about the stock market data in plain English:</p>
         <div class="row">
           <div class="col-md-6">
             <ul class="list-unstyled">
-              <li><strong>Users:</strong> "Show me all active users"</li>
-              <li><strong>Orders:</strong> "How many pending orders do we have?"</li>
+              <li><strong>Stocks:</strong> "Show me all tech stocks"</li>
+              <li><strong>Performance:</strong> "Which stocks are gaining today?"</li>
+              <li><strong>Analysis:</strong> "What's the average P/E ratio by sector?"</li>
             </ul>
           </div>
           <div class="col-md-6">
             <ul class="list-unstyled">
-              <li><strong>Products:</strong> "Which products are low on stock?"</li>
-              <li><strong>Analytics:</strong> "What's our total revenue this month?"</li>
+              <li><strong>Portfolios:</strong> "Show me user portfolios"</li>
+              <li><strong>Market Cap:</strong> "List large cap companies"</li>
+              <li><strong>Volume:</strong> "Which stocks have high trading volume?"</li>
             </ul>
           </div>
         </div>

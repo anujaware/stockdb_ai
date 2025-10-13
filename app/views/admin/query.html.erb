@@ -1,9 +1,9 @@
-<% content_for :title, "Query Assistant" %>
+<% content_for :title, "Stock Market Query Assistant" %>
 
 <div class="row">
   <div class="col-12">
-    <h1>Natural Language Query Assistant</h1>
-    <p class="text-muted">Ask questions about your data in plain English</p>
+    <h1>Stock Market Query Assistant</h1>
+    <p class="text-muted">Ask questions about stocks, companies, and portfolios in plain English</p>
   </div>
 </div>
 
@@ -17,7 +17,7 @@
         <%= form_with url: admin_query_path, method: :post, local: true, class: "mb-4" do |form| %>
           <div class="mb-3">
             <%= form.text_area :query, 
-                placeholder: "e.g., 'Show me all active users from last month' or 'How many pending orders do we have?'",
+                placeholder: "e.g., 'Show me all tech stocks' or 'Which stocks are gaining today?' or 'What's the average P/E ratio by sector?'",
                 class: "form-control",
                 rows: 3,
                 value: @query_text %>
@@ -101,31 +101,36 @@
         <h6>Example Queries</h6>
       </div>
       <div class="card-body">
-        <h6>Users</h6>
+        <h6>Stocks & Companies</h6>
         <ul class="list-unstyled small">
-          <li>• "Show me all active users"</li>
-          <li>• "How many users signed up recently?"</li>
-          <li>• "List inactive users"</li>
+          <li>• "Show me all tech stocks"</li>
+          <li>• "Which stocks are gaining today?"</li>
+          <li>• "List companies by market cap"</li>
+          <li>• "Show me high P/E ratio stocks"</li>
         </ul>
         
-        <h6>Orders</h6>
+        <h6>Market Analysis</h6>
         <ul class="list-unstyled small">
-          <li>• "How many pending orders are there?"</li>
-          <li>• "Show completed orders from this month"</li>
-          <li>• "What's our total revenue?"</li>
+          <li>• "What's the average P/E ratio by sector?"</li>
+          <li>• "Which sectors have the most companies?"</li>
+          <li>• "Show me large cap companies"</li>
+          <li>• "What's the total market cap?"</li>
         </ul>
         
-        <h6>Products</h6>
+        <h6>Portfolios & Users</h6>
         <ul class="list-unstyled small">
-          <li>• "Which products are low on stock?"</li>
-          <li>• "Show out of stock products"</li>
-          <li>• "List all products"</li>
+          <li>• "Show me user portfolios"</li>
+          <li>• "Which users have the most valuable portfolios?"</li>
+          <li>• "List profitable portfolio positions"</li>
+          <li>• "Show me recent portfolio purchases"</li>
         </ul>
         
-        <h6>Analytics</h6>
+        <h6>Trading & Volume</h6>
         <ul class="list-unstyled small">
-          <li>• "Give me a system overview"</li>
-          <li>• "Show me key metrics"</li>
+          <li>• "Which stocks have high trading volume?"</li>
+          <li>• "Show me stocks near 52-week highs"</li>
+          <li>• "List dividend-paying stocks"</li>
+          <li>• "What's the market overview?"</li>
         </ul>
       </div>
     </div>
